@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Social Security: Early vs Full Retirement</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --panel:#ffffff; --text:#18212f; --muted:#667085;
+    --line:#d9e2ec; --accent:#2457c5; --accent2:#0f8b6d; --warn:#b45f06;
+    --shadow:0 10px 28px rgba(16,24,40,.09);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{max-width:1150px;margin:auto;padding:20px}
+  header{background:linear-gradient(135deg,#173b80,#2457c5);color:white;padding:26px;border-radius:18px;box-shadow:var(--shadow);margin-bottom:18px}
+  header h1{margin:0 0 8px;font-size:clamp(1.6rem,4vw,2.4rem)}
+  header p{margin:0;opacity:.94;line-height:1.5}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+  h2{font-size:1.2rem;margin:0 0 14px}
+  label{display:block;font-weight:700;margin-bottom:6px}
+  .field{margin-bottom:14px}
+  input{width:100%;font-size:1rem;padding:11px 12px;border:1px solid #b8c4d1;border-radius:10px;background:white}
+  input:focus{outline:3px solid rgba(36,87,197,.15);border-color:var(--accent)}
+  .hint{font-size:.84rem;color:var(--muted);margin-top:5px;line-height:1.35}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button{border:0;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
+  .primary{background:var(--accent);color:#fff}
+  .secondary{background:#e9eef8;color:#18396f}
+  .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+  .card{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;box-shadow:var(--shadow)}
+  .card .k{font-size:.82rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+  .card .v{font-size:1.45rem;font-weight:800;margin-top:8px}
+  .early{color:var(--accent)} .full{color:var(--accent2)} .gold{color:var(--warn)}
+  .resultbox{background:#f8fbff;border-left:5px solid var(--accent);padding:14px;border-radius:10px;line-height:1.5}
+  .chart{width:100%;height:360px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:10px 0 0}
+  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}
+  .dot.a{background:#2457c5}.dot.b{background:#0f8b6d}
+  table{width:100%;border-collapse:collapse;font-size:.92rem}
+  th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{position:sticky;top:0;background:#edf3fb;z-index:1}
+  .tablewrap{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+  .note{font-size:.88rem;color:var(--muted);line-height:1.5;margin-top:14px}
+  footer{font-size:.83rem;color:var(--muted);padding:18px 4px 4px;line-height:1.45}
+  @media(max-width:850px){.grid,.cards{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.grid,.cards{grid-template-columns:1fr}.wrap{padding:10px}.panel,header{border-radius:12px}.chart{height:300px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Social Security: Early vs Full Retirement</h1>
+    <p>Enter the monthly benefit estimates from your Social Security statement and compare the lifetime financial effect of starting early versus waiting until full retirement age.</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Your Social Security Estimates</h2>
+      <div class="field">
+        <label for="earlyAge">Early claiming age</label>
+        <input id="earlyAge" type="number" min="62" max="69" step="1" value="62">
+      </div>
+      <div class="field">
+        <label for="earlyAmt">Monthly benefit if started early ($)</label>
+        <input id="earlyAmt" type="number" min="0" step="1" value="2200">
+        <div class="hint">Replace this with the age-62 or other early benefit shown on SSA.gov.</div>
+      </div>
+      <div class="field">
+        <label for="fullAge">Full retirement age</label>
+        <input id="fullAge" type="number" min="62" max="70" step="0.083333" value="67">
+        <div class="hint">67 is a common full retirement age for people born in 1960 or later.</div>
+      </div>
+      <div class="field">
+        <label for="fullAmt">Monthly benefit at full retirement age ($)</label>
+        <input id="fullAmt" type="number" min="0" step="1" value="3150">
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Planning Assumptions</h2>
+      <div class="field">
+        <label for="endAge">Compare through age</label>
+        <input id="endAge" type="number" min="63" max="110" step="1" value="90">
+      </div>
+      <div class="field">
+        <label for="cola">Annual COLA assumption (%)</label>
+        <input id="cola" type="number" min="0" max="15" step="0.1" value="0">
+        <div class="hint">Use 0% for a simple apples-to-apples comparison. A positive COLA applies equally to both strategies after each begins.</div>
+      </div>
+      <div class="actions">
+        <button class="primary" onclick="calculate()">Calculate Comparison</button>
+        <button class="secondary" onclick="resetDefaults()">Reset Defaults</button>
+        <button class="secondary" onclick="saveInputs()">Save My Numbers</button>
+        <button class="secondary" onclick="loadInputs()">Load Saved Numbers</button>
+      </div>
+      <div class="note">This tool compares gross Social Security benefits only. It does not model income taxes, Medicare premiums, work-related benefit withholding, survivor benefits, investment returns, or changes in Social Security law.</div>
+    </section>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="k">Early monthly benefit</div><div id="cEarly" class="v early">$0</div></div>
+    <div class="card"><div class="k">Full monthly benefit</div><div id="cFull" class="v full">$0</div></div>
+    <div class="card"><div class="k">Head start before full age</div><div id="cHead" class="v gold">$0</div></div>
+    <div class="card"><div class="k">Estimated break-even age</div><div id="cBreak" class="v">—</div></div>
+  </div>
+
+  <section class="panel" style="margin-bottom:16px">
+    <h2>Bottom Line</h2>
+    <div id="summary" class="resultbox">Enter your numbers and select Calculate Comparison.</div>
+  </section>
+
+  <section class="panel" style="margin-bottom:16px">
+    <h2>Cumulative Benefits by Age</h2>
+    <canvas id="chart" class="chart"></canvas>
+    <div class="legend"><span><span class="dot a"></span>Start early</span><span><span class="dot b"></span>Wait until full retirement age</span></div>
+  </section>
+
+  <section class="panel">
+    <h2>Year-by-Year Comparison</h2>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Age</th><th>Early cumulative</th><th>Full-age cumulative</th><th>Difference</th><th>Leader</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Educational planning tool only; not financial, tax, or legal advice. For your personal benefit estimates, use your Social Security account at SSA.gov and enter the amounts shown there.
+  </footer>
+</div>
+<script>
+const ids=['earlyAge','earlyAmt','fullAge','fullAmt','endAge','cola'];
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n||0);
+const num=id=>parseFloat(document.getElementById(id).value)||0;
+
+function benefitAtMonth(startAge, monthlyStart, currentMonth, cola){
+  const startMonth=Math.round(startAge*12);
+  if(currentMonth<startMonth) return 0;
+  if(cola<=0) return monthlyStart;
+  const yearsSince=Math.floor((currentMonth-startMonth)/12);
+  return monthlyStart*Math.pow(1+cola/100,yearsSince);
+}
+
+function calculate(){
+  const ea=num('earlyAge'), em=num('earlyAmt'), fa=num('fullAge'), fm=num('fullAmt'), end=num('endAge'), cola=num('cola');
+  if(!em || !fm || ea>=end || fa>=end || ea>fa){ alert('Please check the ages and monthly benefit amounts. Early age should be before full retirement age.'); return; }
+
+  const startM=Math.round(ea*12), endM=Math.round(end*12), fullM=Math.round(fa*12);
+  let cumE=0,cumF=0,breakMonth=null,priorDiff=null;
+  const yearly=[];
+  for(let m=startM;m<=endM;m++){
+    cumE+=benefitAtMonth(ea,em,m,cola);
+    cumF+=benefitAtMonth(fa,fm,m,cola);
+    const diff=cumF-cumE;
+    if(m>=fullM && breakMonth===null && priorDiff!==null && priorDiff<0 && diff>=0) breakMonth=m;
+    priorDiff=diff;
+    if((m-startM)%12===0 || m===endM){ yearly.push({age:m/12,e:cumE,f:cumF,d:cumF-cumE}); }
+  }
+
+  let head=0;
+  for(let m=startM;m<fullM;m++) head+=benefitAtMonth(ea,em,m,cola);
+  document.getElementById('cEarly').textContent=money(em);
+  document.getElementById('cFull').textContent=money(fm);
+  document.getElementById('cHead').textContent=money(head);
+  document.getElementById('cBreak').textContent=breakMonth?formatAge(breakMonth/12):'No crossover';
+
+  const last=yearly[yearly.length-1];
+  const leader=last.d>0?'waiting until full retirement age':'starting early';
+  const leadAmt=Math.abs(last.d);
+  let s=`By age ${end}, ${leader} produces about <strong>${money(leadAmt)}</strong> more in cumulative gross Social Security benefits under these assumptions.`;
+  if(breakMonth){ s+=` The cumulative totals become roughly equal at about <strong>${formatAge(breakMonth/12)}</strong>. Before that point, starting early is ahead; after that point, waiting is ahead.`; }
+  else if(last.d<0){ s+=` Starting early is still ahead at age ${end}, so the break-even point occurs later than this comparison range (or may not occur under the selected assumptions).`; }
+  else { s+=` Waiting is ahead throughout the relevant post-full-retirement portion of this comparison.`; }
+  s+=` Your early-claiming head start before age ${fa} is approximately <strong>${money(head)}</strong>.`;
+  document.getElementById('summary').innerHTML=s;
+
+  document.getElementById('rows').innerHTML=yearly.map(r=>{
+    const leader=r.d>0?'Full age':r.d<0?'Early':'Tie';
+    return `<tr><td>${formatAge(r.age)}</td><td>${money(r.e)}</td><td>${money(r.f)}</td><td>${r.d>=0?'+':''}${money(r.d)}</td><td>${leader}</td></tr>`;
+  }).join('');
+  drawChart(yearly);
+}
+
+function formatAge(age){
+  let y=Math.floor(age), months=Math.round((age-y)*12);
+  if(months===12){y++;months=0}
+  return months?`${y} yr ${months} mo`:`${y}`;
+}
+
+function drawChart(data){
+  const canvas=document.getElementById('chart');
+  const rect=canvas.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(600,rect.width*dpr); canvas.height=rect.height*dpr;
+  const ctx=canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const W=canvas.width/dpr,H=canvas.height/dpr,p={l:70,r:20,t:20,b:48};
+  ctx.clearRect(0,0,W,H);
+  const maxV=Math.max(...data.flatMap(x=>[x.e,x.f]),1);
+  const minA=data[0].age,maxA=data[data.length-1].age;
+  const x=a=>p.l+(a-minA)/(maxA-minA||1)*(W-p.l-p.r);
+  const y=v=>H-p.b-v/maxV*(H-p.t-p.b);
+  ctx.strokeStyle='#d9e2ec';ctx.lineWidth=1;ctx.fillStyle='#667085';ctx.font='12px Arial';
+  for(let i=0;i<=4;i++){
+    const v=maxV*i/4, yy=y(v);ctx.beginPath();ctx.moveTo(p.l,yy);ctx.lineTo(W-p.r,yy);ctx.stroke();ctx.fillText(money(v),5,yy+4);
+  }
+  for(let i=0;i<=5;i++){
+    const a=minA+(maxA-minA)*i/5,xx=x(a);ctx.fillText(Math.round(a),xx-8,H-20);
+  }
+  ctx.fillText('Age',W/2-10,H-4);
+  const plot=(key,color)=>{ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();data.forEach((r,i)=>{const xx=x(r.age),yy=y(r[key]);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.stroke();};
+  plot('e','#2457c5');plot('f','#0f8b6d');
+}
+
+function resetDefaults(){
+  const d={earlyAge:62,earlyAmt:2200,fullAge:67,fullAmt:3150,endAge:90,cola:0};
+  for(const [k,v] of Object.entries(d)) document.getElementById(k).value=v;
+  calculate();
+}
+function saveInputs(){ const o={}; ids.forEach(id=>o[id]=document.getElementById(id).value); localStorage.setItem('ssCompareInputs',JSON.stringify(o)); alert('Your numbers were saved in this browser on this device.'); }
+function loadInputs(){ const raw=localStorage.getItem('ssCompareInputs'); if(!raw){alert('No saved numbers were found on this device.');return;} const o=JSON.parse(raw); ids.forEach(id=>{if(o[id]!==undefined)document.getElementById(id).value=o[id]}); calculate(); }
+window.addEventListener('resize',()=>calculate());
+calculate();
+</script>
+</body>
+</html>
